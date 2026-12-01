@@ -74,5 +74,3 @@ gradle test --tests "day01.*"
 - `DayInput`: `.raw()`, `.lines()`, `.nonEmptyLines()`, `.sections()`, `.ints()`, `.longs()`, `.grid()`
 - Top-level input readers: `readInput(day)`, `readSample(day)`, `readText(day)`, `readLines(day)`, `readSections(day)`, `readGrid(day)`
 - Parsing extensions: `String.ints()`, `String.longs()`, `List<String>.splitByBlank()`
-- 2D Grid: `Point`, `Direction` (`turnRight`, `turnLeft`, `opposite`), `Grid<T>` (`fromLines`, `neighbors4`, `neighbors8`, `find`, `findAll`)
-- Math: `gcd`, `lcm`, `Iterable<Long>.lcm()`, `Int.modPositive`, `Long.modPositive`

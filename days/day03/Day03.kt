@@ -13,13 +13,16 @@ object Day03 : Day(3) {
         Forest(Grid.from(input)).countSquares(includeTilted = true)
 }
 
-class Forest(val grid: Grid) {
+private class Forest(private val grid: Grid) {
     fun countSquares(includeTilted: Boolean = false): Int {
         val sides = sideVectors(includeTilted)
         return grid.points()
             .filter(::isTree)
-            .sumOf { origin -> sides.count { side -> isSquareOfTrees(Square(origin, side)) } }
+            .sumOf { countSquaresAt(it, sides) }
     }
+
+    private fun countSquaresAt(origin: Point, sides: List<Point>): Int =
+        sides.count { isSquareOfTrees(Square(origin, it)) }
 
     private fun sideVectors(includeTilted: Boolean): List<Point> {
         val maxSpan = maxOf(grid.width, grid.height) - 1
@@ -31,10 +34,10 @@ class Forest(val grid: Grid) {
 
     private fun isTree(point: Point): Boolean = grid[point] == '#'
 
-    private fun isSquareOfTrees(square: Square): Boolean = square.corners.all { isTree(it) }
+    private fun isSquareOfTrees(square: Square): Boolean = square.corners.all(::isTree)
 }
 
-data class Square(val origin: Point, val side: Point) {
+private data class Square(val origin: Point, val side: Point) {
     val corners: List<Point>
         get() {
             val perp = side.perpendicular()

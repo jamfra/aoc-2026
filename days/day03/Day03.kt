@@ -15,28 +15,23 @@ object Day03 : Day(3) {
 
 class Forest(val grid: Grid) {
     fun findSquares(withRotations: Boolean = false): Int {
-        var result = 0
-        for (y in 0..<grid.height() - 1) {
-            for (x in 0..<grid.width() - 1) {
-                if (isTree(Point(x, y))) {
-                    result += squaresFromLocation(x, y, withRotations)
-                }
-            }
-        }
-
-        return result
+        return grid.points().filter { isTree(it) }
+            .fold(0) { acc, point -> acc + squaresFromLocation(point, withRotations) }
     }
 
     fun isTree(point: Point): Boolean {
         return grid.getAtLocation(point) == '#'
     }
 
-    fun squaresFromLocation(x: Int, y: Int, withRotations: Boolean = false): Int {
+    fun squaresFromLocation(point: Point, withRotations: Boolean = false): Int {
         var result = 0
+        val gw = grid.width() - 1
+        val gh = grid.height() - 1
 
-        for (i in 1..grid.width()) {
-            var corners = Square(Point(x, y), Point(x + i, y), Point(x + i, y + i), Point(x, y + i))
-            if (corners.inBounds(grid.height() - 1) && isSquareOfTrees(corners)) {
+        for (i in 1..gw) {
+            var corners =
+                Square(point, point.translate(i, 0), point.translate(i, i), point.translate(0, i))
+            if (corners.inBounds(gh) && isSquareOfTrees(corners)) {
                 result += 1
             }
 
@@ -47,7 +42,7 @@ class Forest(val grid: Grid) {
             corners = corners.rotateAroundFixedPoint()
 
             while (!corners.upRight()) {
-                if (corners.inBounds(grid.height() - 1) && isSquareOfTrees(corners)) {
+                if (corners.inBounds(gh) && isSquareOfTrees(corners)) {
                     result += 1
                 }
                 corners = corners.rotateAroundFixedPoint()
@@ -87,6 +82,6 @@ class Square(val tl: Point, val tr: Point, val br: Point, val bl: Point) {
 }
 
 fun main() = Day03.run(
-    samplePart1 = null,
-    samplePart2 = null,
+    samplePart1 = 91,
+    samplePart2 = 196,
 )

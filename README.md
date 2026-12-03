@@ -13,7 +13,6 @@ aoc-2026/
 │   ├── Day.kt                  # Base Day class with sample verification & timing
 │   ├── Input.kt                # File/resource input reading & parsing helpers
 │   ├── Grid.kt                 # Point, Direction, and 2D Grid<T> utilities
-│   └── Math.kt                 # gcd, lcm, and positive modulo helpers
 ├── days/
 │   └── day01/                  # One folder per day
 │       ├── Day01.kt

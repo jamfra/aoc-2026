@@ -1,38 +1,18 @@
 package aoc
 
-class Grid {
-    private val items: MutableList<MutableList<Char>> = mutableListOf()
+class Grid(private val rows: List<String>) {
+    val height = rows.size
+    val width: Int = rows.firstOrNull()?.length ?: 0
 
-    fun addRow(input: String) {
-        items.add(input.toMutableList())
-    }
+    operator fun get(p: Point) =
+        rows.getOrNull(p.y)?.getOrNull(p.x)
 
-    fun getAtLocation(point: Point): Char {
-        return items[point.y][point.x]
-    }
-
-    fun height(): Int = items.size
-    fun width(): Int = items[0].size
-
-    fun points(): List<Point> {
-        return (0 until height()).flatMap { y ->
-            (0 until width()).map { x -> Point(x, y) }
-        }
+    fun points() = sequence {
+        for (x in 0 until width) for (y in 0 until height) yield(Point(x, y))
     }
 
     companion object {
-        fun fromInputString(input: DayInput): Grid {
-            val lines = input.lines()
-
-            val grid = Grid()
-
-
-            lines.forEach {
-                grid.addRow(it)
-            }
-
-            return grid
-        }
+        fun from(input: DayInput): Grid = Grid(input.lines())
     }
 }
 
@@ -42,7 +22,7 @@ data class Point(val x: Int, val y: Int) {
     fun left(): Point = Point(x - 1, y)
     fun up(): Point = Point(x, y - 1)
 
-    fun translate(xt: Int, yt: Int): Point {
-        return Point(x + xt, y + yt)
-    }
+    operator fun plus(other: Point) = Point(x + other.x, y + other.y)
+
+    fun perpendicular(): Point = Point(-y, x)
 }

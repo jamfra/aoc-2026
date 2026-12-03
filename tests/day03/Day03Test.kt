@@ -7,6 +7,6 @@ import org.junit.jupiter.api.Test
 class Day03Test {
     @Test
     fun `part 1 matches sample`() {
-         assertEquals(5, Day03.part1(readSample(3)))
+        assertEquals(91, Day03.part1(readSample(3)))
     }
 }

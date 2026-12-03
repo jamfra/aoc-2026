@@ -7,78 +7,39 @@ import aoc.Point
 
 object Day03 : Day(3) {
     override fun part1(input: DayInput): Int =
-        Forest.fromInput(input).findSquares()
+        Forest(Grid.from(input)).countSquares()
 
     override fun part2(input: DayInput): Int =
-        Forest.fromInput(input).findSquares(withRotations = true)
+        Forest(Grid.from(input)).countSquares(includeTilted = true)
 }
 
 class Forest(val grid: Grid) {
-    fun findSquares(withRotations: Boolean = false): Int {
-        return grid.points().filter { isTree(it) }
-            .fold(0) { acc, point -> acc + squaresFromLocation(point, withRotations) }
+    fun countSquares(includeTilted: Boolean = false): Int {
+        val sides = sideVectors(includeTilted)
+        return grid.points()
+            .filter(::isTree)
+            .sumOf { origin -> sides.count { side -> isSquareOfTrees(Square(origin, side)) } }
     }
 
-    fun isTree(point: Point): Boolean {
-        return grid.getAtLocation(point) == '#'
-    }
-
-    fun squaresFromLocation(point: Point, withRotations: Boolean = false): Int {
-        var result = 0
-        val gw = grid.width() - 1
-        val gh = grid.height() - 1
-
-        for (i in 1..gw) {
-            var corners =
-                Square(point, point.translate(i, 0), point.translate(i, i), point.translate(0, i))
-            if (corners.inBounds(gh) && isSquareOfTrees(corners)) {
-                result += 1
-            }
-
-            if (!withRotations) {
-                continue
-            }
-
-            corners = corners.rotateAroundFixedPoint()
-
-            while (!corners.upRight()) {
-                if (corners.inBounds(gh) && isSquareOfTrees(corners)) {
-                    result += 1
-                }
-                corners = corners.rotateAroundFixedPoint()
-            }
-        }
-
-        return result
-    }
-
-    fun isSquareOfTrees(square: Square): Boolean {
-        return square.points().all { isTree(it) }
-    }
-
-    companion object {
-        fun fromInput(input: DayInput): Forest {
-            return Forest(Grid.fromInputString(input))
+    private fun sideVectors(includeTilted: Boolean): List<Point> {
+        val maxSpan = maxOf(grid.width, grid.height) - 1
+        return (1..maxSpan).flatMap { dx ->
+            val maxDy = if (includeTilted) maxSpan - dx else 0
+            (0..maxDy).map { dy -> Point(dx, dy) }
         }
     }
+
+    private fun isTree(point: Point): Boolean = grid[point] == '#'
+
+    private fun isSquareOfTrees(square: Square): Boolean = square.corners.all { isTree(it) }
 }
 
-class Square(val tl: Point, val tr: Point, val br: Point, val bl: Point) {
-    fun rotateAroundFixedPoint(): Square {
-        return Square(tl.right().left(), tr.down().left(), br.left().left(), bl.up().left())
-    }
-
-    fun inBounds(size: Int): Boolean {
-        return this.points().all { (x, y) -> x in 0..size && y in 0..size }
-    }
-
-    fun upRight(): Boolean {
-        return tl.y == tr.y || tl.y == br.y || tl.y == bl.y
-    }
-
-    fun points(): List<Point> {
-        return listOf(tl, tr, br, bl)
-    }
+data class Square(val origin: Point, val side: Point) {
+    val corners: List<Point>
+        get() {
+            val perp = side.perpendicular()
+            return listOf(origin, origin + side, origin + side + perp, origin + perp)
+        }
 }
 
 fun main() = Day03.run(
